@@ -1,0 +1,62 @@
+﻿japanese_crossword/  
+├── ai/                    # Модуль ИИ  
+│   ├── __init__.py  
+│   ├── hints.py          # Подсказки игроку  
+│   └── generator.py      # Генерация новых кроссвордов  
+├── core/                  # Логика игры  
+│   ├── __init__.py  
+│   ├── grid.py           # Генерация и управление сеткой  
+│   └── solver.py         # Алгоритмы решения/проверки  
+├── data/                  # Ресурсы  
+│   ├── __init__.py
+│   ├── settings.json      # Создастся автоматически
+│   ├── levels/           # Примеры уровней (.json или .txt)  
+│   ├── localization/           # изменение языков 
+│	│	├── __init__.py  
+│	│	├── localization.py     #  локализация языков
+│	│	├── languages.py      #  библиотека языков
+│	│ 	└── manager.py  # обработка языка
+│   └── assets/           # Изображения, шрифты  
+│		├── images/
+│		│   ├── background.jpg    # Фоновое изображение
+│		│   ├── sakura.png   # Сакура для фона
+│		│   └── flags/       # Папка для флагов
+│		│       ├── __init__.py (flags)
+│		│       ├── de_flag.png   #немецкий
+│		│       ├── en_flag.png   #англиский
+│		│       ├── fr_flag.png   #французкий
+│		│       └── ru_flag.png   #русский
+│		├── particles/       # Папка для частиц
+│		│       ├── particle.png
+│		│       ├── sakura_petal.png   #лепески сакуры
+│		│       ├── sakura_petal_1.png #лепески сакуры
+│		│       ├── sakura_petal_2.png #лепески сакуры
+│		│       └── sakura_petal_3.png #лепески сакуры
+│		├── fonts/       #  шрифты
+│		│   ├── Roboto-Regular.ttf
+│		│   └── Roboto-Bold.ttf
+│		└── sounds/    # Звуки
+│		     └── click.wav 
+├── flags/                    # Интерфейс  
+│   └──  flags_manager.py
+├── ui/                    # Интерфейс  
+│   ├── __init__.py
+│   ├── components/
+│   │   ├── __init__.py (ui.components)
+│   │   ├── dropdown.py 
+│   │   ├── slider.py
+│   │   ├── preview.py 
+│   │   ├── tab.py 
+│   │   └── toggle.py 
+│   ├── tabs/
+│   │   ├── __init__.py (ui.tabs)
+│   │   ├── sound_tab.py       # Вкладка звука
+│   │   ├── language_tab.py    # Вкладка языка
+│   │   ├── graphics_tab.py    # Вкладка графики
+│   │   └── themes_tab.py      # Вкладка тем
+│   ├── main_menu.py      # Меню, настройки  
+│   ├── game_window.py    # Отрисовка поля  
+│   └── settings_window.py # Новый файл
+├── config.py              # Настройки (размеры, цвета)  
+├── Japanese_crossword_main.py       # Запуск игры  
+└── structur.txt #Структура игры

@@ -1,0 +1,1 @@
+{"id":"diamond_5","title_key":"level.diamond","title":"","difficulty":"easy","source":"builtin","author":"","palette":"sakura","rows":5,"cols":5,"solution":["00100","01110","11111","01110","00100"],"row_clues":[[1],[3],[5],[3],[1]],"col_clues":[[1],[3],[5],[3],[1]]}

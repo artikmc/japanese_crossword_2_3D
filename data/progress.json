@@ -1,0 +1,83 @@
+{
+  "levels": {
+    "cube_cross_4": {
+      "best_time": 204,
+      "best_hints": 0,
+      "best_errors": 0,
+      "solved": 1
+    },
+    "cat_10": {
+      "best_time": 44,
+      "best_hints": 0,
+      "best_errors": 0,
+      "solved": 2
+    },
+    "cube_ring_5": {
+      "best_time": 128,
+      "best_hints": 0,
+      "best_errors": 1,
+      "solved": 1
+    },
+    "cube_tower_5": {
+      "best_time": 116,
+      "best_hints": 0,
+      "best_errors": 0,
+      "solved": 1
+    },
+    "cube_gem_5": {
+      "best_time": 118,
+      "best_hints": 0,
+      "best_errors": 2,
+      "solved": 1
+    },
+    "house_10": {
+      "best_time": 38,
+      "best_hints": 0,
+      "best_errors": 0,
+      "solved": 1
+    },
+    "mushroom_10": {
+      "best_time": 32,
+      "best_hints": 0,
+      "best_errors": 0,
+      "solved": 1
+    },
+    "gen-10-medium-3": {
+      "best_time": 30,
+      "best_hints": 0,
+      "best_errors": 0,
+      "solved": 1
+    },
+    "cube_diamond_5": {
+      "best_time": 200,
+      "best_hints": 0,
+      "best_errors": 2,
+      "solved": 1
+    },
+    "cube_pyramid_5": {
+      "best_time": 177,
+      "best_hints": 0,
+      "best_errors": 2,
+      "solved": 1
+    },
+    "gen-10-medium-1": {
+      "best_time": 50,
+      "best_hints": 0,
+      "best_errors": 0,
+      "solved": 1
+    },
+    "cube_ring_4": {
+      "best_time": 55,
+      "best_hints": 0,
+      "best_errors": 0,
+      "solved": 1
+    },
+    "gen-10-medium-2": {
+      "best_time": 68,
+      "best_hints": 0,
+      "best_errors": 0,
+      "solved": 1
+    }
+  },
+  "last_level": "cat_10"
+}

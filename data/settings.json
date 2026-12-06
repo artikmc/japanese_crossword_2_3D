@@ -1,0 +1,15 @@
+{
+  "language": "ru",
+  "theme": "classic",
+  "sfx_volume": 70,
+  "muted": false,
+  "particles": true,
+  "particle_density": 36,
+  "animations": true,
+  "background": "sakura",
+  "cell_size": 42,
+  "fullscreen": false,
+  "auto_cross": true,
+  "check_errors": true,
+  "show_timer": true
+}
