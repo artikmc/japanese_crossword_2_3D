@@ -7,10 +7,10 @@
       "solved": 1
     },
     "cat_10": {
-      "best_time": 44,
+      "best_time": 35,
       "best_hints": 0,
       "best_errors": 0,
-      "solved": 2
+      "solved": 3
     },
     "cube_ring_5": {
       "best_time": 128,
@@ -70,7 +70,7 @@
       "best_time": 55,
       "best_hints": 0,
       "best_errors": 0,
-      "solved": 1
+      "solved": 2
     },
     "gen-10-medium-2": {
       "best_time": 68,
@@ -79,5 +79,5 @@
       "solved": 1
     }
   },
-  "last_level": "cat_10"
+  "last_level": "cube_ring_4"
 }

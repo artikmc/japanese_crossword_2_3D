@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import math
 import tkinter as tk
+import webbrowser
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from config import APP_VERSION
 from core.grid import Puzzle
 from ui import font, mix, rounded_rect
-from ui.menu_layout import Item, MenuLayout, menu_layout
+from ui.menu_layout import AUTHOR_URL, Item, MenuLayout, credits_color, menu_layout
 
 SIZE_VALUES = (5, 10, 15)
 DIFFICULTY_VALUES = ("easy", "medium", "hard")
@@ -54,6 +55,9 @@ class MainMenu(tk.Frame):
         self._petals: List[Dict[str, Any]] = []
         self._petal_job: Optional[str] = None
         self._petal_size: Tuple[int, int] = (0, 0)
+        # Подсветка подписи автора: наведение и нажатие.
+        self._credits_hover = False
+        self._credits_press = False
 
         self.canvas = tk.Canvas(self, bg=theme["bg"], bd=0, highlightthickness=0, cursor="arrow")
         self.canvas.pack(fill="both", expand=True)
@@ -61,6 +65,7 @@ class MainMenu(tk.Frame):
         self.canvas.bind("<Motion>", self._on_motion)
         self.canvas.bind("<Leave>", self._on_leave)
         self.canvas.bind("<Button-1>", self._on_click)
+        self.canvas.bind("<ButtonRelease-1>", self._on_release)
         self._redraw()
 
     # ------------------------------------------------------------------ данные
@@ -121,15 +126,55 @@ class MainMenu(tk.Frame):
         scenic = str(theme.get("scenic", "0")) == "1"
         color = "#f4f8fc" if scenic else theme["muted"]
         shadow = "#20303f" if scenic else ""
-        for y, text, size in (
-            (layout.progress_y, self._progress_text(), 11),
-            (layout.credits_y, self.app.t("app.version", version=APP_VERSION), 9),
-        ):
-            if shadow:
-                canvas.create_text(width / 2 + 1, y + 1, text=text, fill=shadow,
-                                   font=font(size), anchor="center")
-            canvas.create_text(width / 2, y, text=text, fill=color,
-                               font=font(size), anchor="center")
+        if shadow:
+            canvas.create_text(width / 2 + 1, layout.progress_y + 1,
+                               text=self._progress_text(), fill=shadow,
+                               font=font(11), anchor="center")
+        canvas.create_text(width / 2, layout.progress_y, text=self._progress_text(),
+                           fill=color, font=font(11), anchor="center")
+
+        # Подпись автора — ссылка на boosty: наведение и нажатие меняют вид.
+        self._draw_credits(layout, shadow=shadow)
+
+    def _draw_credits(self, layout: MenuLayout, shadow: str) -> None:
+        """Нарисовать «© Artik_MC» внизу меню как ссылку.
+
+        Цвет в покое — золотой ``title`` из темы (как в эталоне), при
+        наведении и нажатии — светлее и с подчёркиванием. Для светлых тем
+        золото смешивается с ``text``: на белом фоне чистый #cd7f32 даёт
+        контраст 2.7:1 и читается плохо.
+        """
+        item = layout.credits
+        if item is None:
+            return
+        theme = self.theme
+        text = self.app.t("menu.credits")
+        active = self._credits_hover or self._credits_press
+        color = credits_color(theme, active)
+        size = max(9, int(item.h * 0.52))
+
+        if shadow:
+            self.canvas.create_text(item.cx + 1, item.cy + 1, text=text, fill=shadow,
+                                    font=font(size, "bold" if active else "normal"),
+                                    anchor="center")
+        self.canvas.create_text(
+            item.cx, item.cy, text=text, fill=color,
+            font=font(size, "bold" if active else "normal"), anchor="center",
+        )
+        if active:
+            y = item.cy + item.h * 0.42
+            self.canvas.create_line(item.x + 6, y, item.x + item.w - 6, y, fill=color)
+
+    def _hit_credits(self, x: float, y: float) -> bool:
+        """Попадание в подпись автора. Зона чуть шире текста: по тонкой
+        строке внизу трудно попасть мышью."""
+        layout = self._layout
+        if layout is None or layout.credits is None:
+            return False
+        item = layout.credits
+        pad_y, pad_x = 4.0, 10.0
+        return (item.x - pad_x <= x <= item.x + item.w + pad_x
+                and item.y - pad_y <= y <= item.y + item.h + pad_y)
 
     def _is_active(self, item: Item) -> bool:
         if item.key.startswith("size"):
@@ -368,18 +413,31 @@ class MainMenu(tk.Frame):
     def _on_motion(self, event: tk.Event) -> None:
         item = self._hit(event.x, event.y)
         key = item.key if item is not None else None
-        if key != self._hover:
-            self._hover = key
-            self.canvas.configure(cursor="hand2" if item is not None else "arrow")
-            self._redraw()
+        over_credits = self._hit_credits(event.x, event.y)
+        changed = key != self._hover or over_credits != self._credits_hover
+        if not changed:
+            return
+        self._hover = key
+        self._credits_hover = over_credits
+        self.canvas.configure(cursor="hand2" if (item is not None or over_credits) else "arrow")
+        self._redraw()
 
     def _on_leave(self, _event: tk.Event) -> None:
-        if self._hover is not None:
+        if self._hover is not None or self._credits_hover or self._credits_press:
             self._hover = None
+            self._credits_hover = False
+            self._credits_press = False
             self.canvas.configure(cursor="arrow")
             self._redraw()
 
     def _on_click(self, event: tk.Event) -> None:
+        # Подпись автора проверяем раньше остальных: она лежит ниже ссылок
+        # и не входит в их группу, но зона нажатия расширена.
+        if self._hit_credits(event.x, event.y):
+            self._credits_press = True
+            self.app.play("click")
+            self._redraw()
+            return
         item = self._hit(event.x, event.y)
         if item is None:
             return
@@ -405,6 +463,40 @@ class MainMenu(tk.Frame):
         action = actions.get(item.key)
         if action is not None:
             action()
+
+    def _on_release(self, event: tk.Event) -> None:
+        """Открыть boosty, если кнопку отпустили над подписью.
+
+        Переход — по отпусканию, как у обычной ссылки: начатое на подписи
+        нажатие можно увести в сторону и отменить.
+        """
+        pressed, self._credits_press = self._credits_press, False
+        if not pressed:
+            return
+        if self._hit_credits(event.x, event.y):
+            self.open_author_page()
+        self._credits_hover = self._hit_credits(event.x, event.y)
+        self._redraw()
+
+    def open_author_page(self) -> bool:
+        """Открыть страницу автора в браузере. Возвращает True, если открыли.
+
+        Ошибку не пробрасываем: браузера может не быть, игра при этом
+        остаётся рабочей. Адрес возвращается в буфер и показывается в тосте,
+        чтобы ссылку можно было открыть вручную.
+        """
+        try:
+            opened = webbrowser.open(AUTHOR_URL)
+        except Exception:
+            opened = False
+        if not opened:
+            try:
+                self.clipboard_clear()
+                self.clipboard_append(AUTHOR_URL)
+            except tk.TclError:
+                pass
+            self.app.show_toast(AUTHOR_URL)
+        return bool(opened)
 
     def _on_chip(self, key: str) -> None:
         if key.startswith("size"):

@@ -132,13 +132,25 @@ def render(theme_name: str, width: int, height: int, out: Path,
     scenic = str(theme.get("scenic", "0")) == "1"
     color = "#f4f8fc" if scenic else theme["muted"]
     shadow = "#20303f" if scenic else None
-    for y, text, size in (
-        (layout.progress_y, texts["levels.progress"].format(done=0, total=11), 11),
-        (layout.credits_y, texts["app.version"].format(version="1.0.0"), 9),
-    ):
+    progress = texts["levels.progress"].format(done=0, total=11)
+    if shadow:
+        draw.text((width / 2 + 1, layout.progress_y + 1), progress,
+                  font=load_font(11), fill=shadow, anchor="mm")
+    draw.text((width / 2, layout.progress_y), progress,
+              font=load_font(11), fill=color, anchor="mm")
+
+    # Подпись автора — ссылка на boosty. Цвет — золотой title темы.
+    credits = layout.credits
+    if credits is not None:
+        credits_color = theme.get("title") or color
+        credits_text = texts.get("menu.credits", "© Artik_MC")
         if shadow:
-            draw.text((width / 2 + 1, y + 1), text, font=load_font(size), fill=shadow, anchor="mm")
-        draw.text((width / 2, y), text, font=load_font(size), fill=color, anchor="mm")
+            draw.text((credits.cx + 1, credits.cy + 1), credits_text,
+                      font=load_font(max(9, int(credits.h * 0.52)), True),
+                      fill=shadow, anchor="mm")
+        draw.text((credits.cx, credits.cy), credits_text,
+                  font=load_font(max(9, int(credits.h * 0.52)), True),
+                  fill=credits_color, anchor="mm")
 
     out.parent.mkdir(parents=True, exist_ok=True)
     image.save(out)

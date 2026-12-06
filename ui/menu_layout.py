@@ -13,7 +13,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List, Sequence, Tuple
+from typing import Dict, List, Sequence, Tuple
 
 # Клавиши-разделители: (группа, количество) — размеры и сложности.
 CHIP_GROUPS: Tuple[Tuple[str, int], ...] = (("size", 3), ("difficulty", 3))
@@ -31,6 +31,16 @@ LINKS: Tuple[Tuple[str, str], ...] = (
     ("howto", "menu.howto"),
     ("about", "menu.about"),
 )
+# Адрес страницы автора: подпись «© Artik_MC» внизу меню — ссылка.
+# Вынесен в раскладку, чтобы тесты и макет не зависели от экрана.
+AUTHOR_URL = "https://boosty.to/artik_mc"
+AUTHOR_LABEL_KEY = "menu.credits"
+# Цвета подписи. Золото темы в чистом виде читается не везде: на светлом
+# фоне контраст 2.7:1, на тёмном низу пейзажа — 4.3:1. Поэтому в покое
+# золото подмешивается: к белому на пейзаже, к тексту на светлой теме.
+CREDITS_LIGHT_MIX = 0.12   # scenic: светлее к белому
+CREDITS_DARK_MIX = 0.30    # обычные темы: темнее к тексту
+CREDITS_HOVER_EXTRA = 0.25  # добавка к тому же направлению при наведении
 # Минимальная высота холста, при которой композиция ещё читается.
 MIN_HEIGHT = 360.0
 MIN_WIDTH = 320.0
@@ -72,17 +82,44 @@ class MenuLayout:
     links: List[Item] = field(default_factory=list)
     progress_y: float = 0.0
     credits_y: float = 0.0
+    # Подпись автора — отдельный элемент: по ней кликают и переходят на boosty.
+    credits: Optional[Item] = None
 
     def item(self, key: str) -> Item:
         for group in (self.primary, self.chips, self.links, self.flags):
             for entry in group:
                 if entry.key == key:
                     return entry
+        if self.credits is not None and self.credits.key == key:
+            return self.credits
         raise KeyError(key)
 
 
 def _clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
+
+
+def _mix(color_a: str, color_b: str, ratio: float) -> str:
+    """Смешать два цвета без импорта ui: модуль геометрии не тянет tkinter."""
+    ratio = max(0.0, min(1.0, ratio))
+    a = [int(color_a.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+    b = [int(color_b.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+    return "#" + "".join(f"{round(a[i] + (b[i] - a[i]) * ratio):02x}" for i in range(3))
+
+
+def credits_color(theme: Dict[str, str], active: bool = False) -> str:
+    """Цвет подписи автора для темы.
+
+    Единый расчёт и для экрана, и для тестов: если поменять коэффициенты
+    здесь, изменится и то, что видно, и то, что проверяется.
+    """
+    base = theme.get("title") or theme["text"]
+    scenic = str(theme.get("scenic", "0")) == "1"
+    if scenic:
+        ratio = CREDITS_LIGHT_MIX + (CREDITS_HOVER_EXTRA if active else 0.0)
+        return _mix(base, "#ffffff", ratio)
+    ratio = CREDITS_DARK_MIX + (CREDITS_HOVER_EXTRA if active else 0.0)
+    return _mix(base, theme["text"], ratio)
 
 
 def _fit(row_widths: Sequence[float], gap: float, limit: float) -> Tuple[List[float], float]:
@@ -171,4 +208,15 @@ def menu_layout(
 
     layout.progress_y = height - _clamp(height * 0.066, 34.0, 56.0)
     layout.credits_y = height - _clamp(height * 0.028, 14.0, 26.0)
+
+    # Подпись автора: строка «© Artik_MC» в самом низу, по центру.
+    # Ширина — по тексту: подпись короткая, но в разных языках слегка
+    # отличается, поэтому берём с запасом от размера шрифта.
+    credits_h = _clamp(height * 0.036, 18.0, 26.0)
+    credits_w = min(_clamp(len("© Artik_MC") * credits_h * 0.62, 96.0, 190.0), usable)
+    layout.credits = Item(
+        "credits", AUTHOR_LABEL_KEY,
+        (width - credits_w) / 2, layout.credits_y - credits_h / 2,
+        credits_w, credits_h, "credits",
+    )
     return layout

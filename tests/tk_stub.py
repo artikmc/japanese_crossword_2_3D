@@ -288,6 +288,12 @@ class _Widget:
     def bbox(self, *args, **kwargs):
         return (0, 0, 100, 100)
 
+    def clipboard_clear(self, *args, **kwargs):
+        return None
+
+    def clipboard_append(self, *args, **kwargs):
+        return None
+
     def scrollregion(self, *args, **kwargs):
         return None
 

@@ -163,12 +163,18 @@ UI → DejaVu Sans. Если Roboto установлен в системе, иг
 ## Проверено
 
 - 68 модулей `.py` компилируется без синтаксических ошибок.
-- 188 тестов проходят: `test_grid` (20), `test_solver` (20),
+- 225 тестов проходят: `test_grid` (20), `test_solver` (20),
   `test_localization` (12), `test_levels` (15), `test_layout` (5),
-  `test_ui_smoke` (10), `test_redraw` (11), 3D — `test_grid3d` (21),
-  `test_solver3d` (9), `test_render3d` (19), `test_game3d` (16),
-  `test_levels3d` (7), `test_archive` (8), `test_classic_theme` (15),
-  включая проверку горячих клавиш и паузы.
+  `test_ui_smoke` (10), `test_redraw` (11), `test_credits_link` (31),
+  `test_direct_run` (6), 3D — `test_grid3d` (21), `test_solver3d` (9),
+  `test_render3d` (19), `test_game3d` (16), `test_levels3d` (7),
+  `test_archive` (8), `test_classic_theme` (15), включая проверку
+  горячих клавиш и паузы.
+- Подпись «© Artik_MC» внизу главного меню — ссылка на boosty:
+  открывается по отпусканию кнопки, наведение и нажатие меняют цвет
+  и добавляют подчёркивание; адрес один — `AUTHOR_URL` в
+  `ui/menu_layout.py`. Отказ браузера не ломает меню: адрес уходит в
+  буфер и в тост (`tests/test_credits_link.py`).
 - Движение мыши по полю не перерисовывает доску: подсветка строки и
   столбца двигается двумя `canvas.coords`, без `delete("all")` и без
   создания элементов. `update_idletasks` больше не вызывается после
